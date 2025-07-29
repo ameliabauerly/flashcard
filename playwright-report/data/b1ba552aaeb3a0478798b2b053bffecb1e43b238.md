@@ -1,7 +1,7 @@
 # Page snapshot
 
 ```yaml
-- text: verbs1 / 5
-- heading "comer" [level=2]
+- text: animals4 / 5
+- heading "el pez" [level=2]
 - paragraph: Click to flip
 ```

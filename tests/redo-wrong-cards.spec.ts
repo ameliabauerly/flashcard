@@ -4,7 +4,7 @@ test.describe('Redo Wrong Cards Tests', () => {
   test.beforeEach(async ({ page }) => {
     await page.goto('/');
     await page.click('text=Study Mode');
-    await page.click('text=Animals');
+    await page.click('text=🐾 Animals');
   });
 
   test('should start redo session with wrong cards', async ({ page }) => {
@@ -15,16 +15,10 @@ test.describe('Redo Wrong Cards Tests', () => {
     await page.click('div[class*="cursor-pointer"]');
     await page.click('text=❌ I got it wrong');
     
-    // Complete the session
-    for (let i = 0; i < 8; i++) {
-      try {
-        await page.click('div[class*="cursor-pointer"]');
-        await page.click('text=✅ I got it right');
-        await page.waitForTimeout(500);
-      } catch (e) {
-        break;
-      }
-    }
+    // Complete the session (1 more card)
+    await page.click('div[class*="cursor-pointer"]');
+    await page.click('text=✅ I got it right');
+    await page.waitForTimeout(500);
     
     // Click redo wrong cards button
     await page.click('text=🔄 Redo Wrong Cards');
@@ -36,30 +30,24 @@ test.describe('Redo Wrong Cards Tests', () => {
 
   test('should only show previously wrong cards in redo session', async ({ page }) => {
     // Mark specific cards as wrong
-    const wrongCards = [];
+    const wrongCards: string[] = [];
     
     // Mark first card as wrong
     await page.click('div[class*="cursor-pointer"]');
     const firstCard = await page.locator('h2').textContent();
-    wrongCards.push(firstCard);
+    if (firstCard) wrongCards.push(firstCard);
     await page.click('text=❌ I got it wrong');
     
     // Mark second card as wrong
     await page.click('div[class*="cursor-pointer"]');
     const secondCard = await page.locator('h2').textContent();
-    wrongCards.push(secondCard);
+    if (secondCard) wrongCards.push(secondCard);
     await page.click('text=❌ I got it wrong');
     
-    // Complete the session
-    for (let i = 0; i < 8; i++) {
-      try {
-        await page.click('div[class*="cursor-pointer"]');
-        await page.click('text=✅ I got it right');
-        await page.waitForTimeout(500);
-      } catch (e) {
-        break;
-      }
-    }
+    // Complete the session (1 more card)
+    await page.click('div[class*="cursor-pointer"]');
+    await page.click('text=✅ I got it right');
+    await page.waitForTimeout(500);
     
     // Start redo session
     await page.click('text=🔄 Redo Wrong Cards');
@@ -77,33 +65,23 @@ test.describe('Redo Wrong Cards Tests', () => {
     await page.click('div[class*="cursor-pointer"]');
     await page.click('text=❌ I got it wrong');
     
-    // Complete original session
-    for (let i = 0; i < 8; i++) {
-      try {
-        await page.click('div[class*="cursor-pointer"]');
-        await page.click('text=✅ I got it right');
-        await page.waitForTimeout(500);
-      } catch (e) {
-        break;
-      }
-    }
+    // Complete original session (1 more card)
+    await page.click('div[class*="cursor-pointer"]');
+    await page.click('text=✅ I got it right');
+    await page.waitForTimeout(500);
     
     // Start redo session
     await page.click('text=🔄 Redo Wrong Cards');
     
-    // Complete redo session
-    for (let i = 0; i < 5; i++) {
-      try {
-        await page.click('div[class*="cursor-pointer"]');
-        await page.click('text=✅ I got it right');
-        await page.waitForTimeout(500);
-      } catch (e) {
-        break;
-      }
+    // Complete redo session (2 wrong cards)
+    for (let i = 0; i < 2; i++) {
+      await page.click('div[class*="cursor-pointer"]');
+      await page.click('text=✅ I got it right');
+      await page.waitForTimeout(500);
     }
     
     // Should show completion message
-    await expect(page.locator('text=Study session complete!')).toBeVisible();
+    await expect(page.locator('text=Study Complete!')).toBeVisible();
     
     // Navigate back to home
     await page.click('text=← Back to Home');
@@ -115,15 +93,11 @@ test.describe('Redo Wrong Cards Tests', () => {
     await page.click('div[class*="cursor-pointer"]');
     await page.click('text=❌ I got it wrong');
     
-    // Complete session
-    for (let i = 0; i < 9; i++) {
-      try {
-        await page.click('div[class*="cursor-pointer"]');
-        await page.click('text=✅ I got it right');
-        await page.waitForTimeout(500);
-      } catch (e) {
-        break;
-      }
+    // Complete session (2 more cards)
+    for (let i = 0; i < 2; i++) {
+      await page.click('div[class*="cursor-pointer"]');
+      await page.click('text=✅ I got it right');
+      await page.waitForTimeout(500);
     }
     
     // Go back to home
@@ -140,15 +114,11 @@ test.describe('Redo Wrong Cards Tests', () => {
   });
 
   test('should not show clear button when no wrong cards', async ({ page }) => {
-    // Complete session with all correct answers
-    for (let i = 0; i < 10; i++) {
-      try {
-        await page.click('div[class*="cursor-pointer"]');
-        await page.click('text=✅ I got it right');
-        await page.waitForTimeout(500);
-      } catch (e) {
-        break;
-      }
+    // Complete session with all correct answers (3 cards)
+    for (let i = 0; i < 3; i++) {
+      await page.click('div[class*="cursor-pointer"]');
+      await page.click('text=✅ I got it right');
+      await page.waitForTimeout(500);
     }
     
     // Go back to home

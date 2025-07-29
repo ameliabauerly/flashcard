@@ -11,9 +11,9 @@ test.describe('Complete User Journey Tests', () => {
     await expect(page.locator('h1')).toContainText('Choose a Category');
     
     // Select Animals category
-    await page.click('text=Animals');
-    await expect(page.locator('h1')).toContainText('Study Cards');
-    await expect(page.locator('text=Category: Animals')).toBeVisible();
+    await page.click('text=🐾 Animals');
+    await expect(page.locator('text=animals')).toBeVisible();
+    await expect(page.locator('text=Click to flip')).toBeVisible();
     
     // Study first card
     const firstCard = await page.locator('h2').textContent();
@@ -36,19 +36,15 @@ test.describe('Complete User Journey Tests', () => {
     await page.click('div[class*="cursor-pointer"]');
     await page.click('text=❌ I got it wrong');
     
-    // Continue studying until completion
-    for (let i = 0; i < 8; i++) {
-      try {
-        await page.click('div[class*="cursor-pointer"]');
-        await page.click('text=✅ I got it right');
-        await page.waitForTimeout(300);
-      } catch (e) {
-        break;
-      }
+    // Continue studying until completion (2 more cards)
+    for (let i = 0; i < 2; i++) {
+      await page.click('div[class*="cursor-pointer"]');
+      await page.click('text=✅ I got it right');
+      await page.waitForTimeout(300);
     }
     
     // Should show completion message
-    await expect(page.locator('text=Study session complete!')).toBeVisible();
+    await expect(page.locator('text=Study Complete!')).toBeVisible();
     
     // Should show redo button (since we marked one wrong)
     await expect(page.locator('text=🔄 Redo Wrong Cards')).toBeVisible();
@@ -63,7 +59,7 @@ test.describe('Complete User Journey Tests', () => {
     // Start study session
     await page.goto('/');
     await page.click('text=Study Mode');
-    await page.click('text=Animals');
+    await page.click('text=🐾 Animals');
     
     // Mark some cards as wrong
     await page.click('div[class*="cursor-pointer"]');
@@ -72,34 +68,24 @@ test.describe('Complete User Journey Tests', () => {
     await page.click('div[class*="cursor-pointer"]');
     await page.click('text=❌ I got it wrong');
     
-    // Complete session
-    for (let i = 0; i < 8; i++) {
-      try {
-        await page.click('div[class*="cursor-pointer"]');
-        await page.click('text=✅ I got it right');
-        await page.waitForTimeout(300);
-      } catch (e) {
-        break;
-      }
-    }
+    // Complete session (1 more card)
+    await page.click('div[class*="cursor-pointer"]');
+    await page.click('text=✅ I got it right');
+    await page.waitForTimeout(300);
     
     // Start redo session
     await page.click('text=🔄 Redo Wrong Cards');
     await expect(page.locator('text=Redo Session')).toBeVisible();
     
-    // Complete redo session
-    for (let i = 0; i < 5; i++) {
-      try {
-        await page.click('div[class*="cursor-pointer"]');
-        await page.click('text=✅ I got it right');
-        await page.waitForTimeout(300);
-      } catch (e) {
-        break;
-      }
+    // Complete redo session (2 wrong cards)
+    for (let i = 0; i < 2; i++) {
+      await page.click('div[class*="cursor-pointer"]');
+      await page.click('text=✅ I got it right');
+      await page.waitForTimeout(300);
     }
     
     // Should show completion
-    await expect(page.locator('text=Study session complete!')).toBeVisible();
+    await expect(page.locator('text=Study Complete!')).toBeVisible();
     
     // Navigate back to home
     await page.click('text=← Back to Home');
@@ -110,20 +96,16 @@ test.describe('Complete User Journey Tests', () => {
     // Create wrong cards
     await page.goto('/');
     await page.click('text=Study Mode');
-    await page.click('text=Animals');
+    await page.click('text=🐾 Animals');
     
     await page.click('div[class*="cursor-pointer"]');
     await page.click('text=❌ I got it wrong');
     
-    // Complete session
-    for (let i = 0; i < 9; i++) {
-      try {
-        await page.click('div[class*="cursor-pointer"]');
-        await page.click('text=✅ I got it right');
-        await page.waitForTimeout(300);
-      } catch (e) {
-        break;
-      }
+    // Complete session (2 more cards)
+    for (let i = 0; i < 2; i++) {
+      await page.click('div[class*="cursor-pointer"]');
+      await page.click('text=✅ I got it right');
+      await page.waitForTimeout(300);
     }
     
     // Go back to home

@@ -4,7 +4,7 @@ test.describe('Flashcard Study Tests', () => {
   test.beforeEach(async ({ page }) => {
     await page.goto('/');
     await page.click('text=Study Mode');
-    await page.click('text=Animals');
+    await page.click('text=🐾 Animals');
   });
 
   test('should display flashcard with Spanish word initially', async ({ page }) => {
@@ -77,25 +77,21 @@ test.describe('Flashcard Study Tests', () => {
   });
 
   test('should complete study session and show completion message', async ({ page }) => {
-    // Complete all cards in the category
-    for (let i = 0; i < 10; i++) { // Assuming max 10 cards per category
-      try {
-        // Flip card
-        await page.click('div[class*="cursor-pointer"]');
-        
-        // Mark as correct
-        await page.click('text=✅ I got it right');
-        
-        // Wait a moment for transition
-        await page.waitForTimeout(500);
-      } catch (e) {
-        // Session completed
-        break;
-      }
+    // Complete all cards in the category (3 cards for Animals)
+    for (let i = 0; i < 3; i++) {
+      // Flip card
+      await page.click('div[class*="cursor-pointer"]');
+      
+      // Mark as correct
+      await page.click('text=✅ I got it right');
+      
+      // Wait a moment for transition
+      await page.waitForTimeout(500);
     }
     
     // Check completion message
-    await expect(page.locator('text=Study session complete!')).toBeVisible();
+    await expect(page.locator('text=Study Complete!')).toBeVisible();
+    await expect(page.locator('text=You\'ve reviewed all 3 cards in the animals category.')).toBeVisible();
   });
 
   test('should show redo wrong cards button when there are wrong cards', async ({ page }) => {
@@ -107,31 +103,21 @@ test.describe('Flashcard Study Tests', () => {
     await page.click('div[class*="cursor-pointer"]');
     await page.click('text=❌ I got it wrong');
     
-    // Complete the session
-    for (let i = 0; i < 8; i++) { // Complete remaining cards
-      try {
-        await page.click('div[class*="cursor-pointer"]');
-        await page.click('text=✅ I got it right');
-        await page.waitForTimeout(500);
-      } catch (e) {
-        break;
-      }
-    }
+    // Complete the session (1 more card)
+    await page.click('div[class*="cursor-pointer"]');
+    await page.click('text=✅ I got it right');
+    await page.waitForTimeout(500);
     
     // Check that redo button appears
     await expect(page.locator('text=🔄 Redo Wrong Cards')).toBeVisible();
   });
 
   test('should not show redo button when no wrong cards', async ({ page }) => {
-    // Complete session with all correct answers
-    for (let i = 0; i < 10; i++) {
-      try {
-        await page.click('div[class*="cursor-pointer"]');
-        await page.click('text=✅ I got it right');
-        await page.waitForTimeout(500);
-      } catch (e) {
-        break;
-      }
+    // Complete session with all correct answers (3 cards)
+    for (let i = 0; i < 3; i++) {
+      await page.click('div[class*="cursor-pointer"]');
+      await page.click('text=✅ I got it right');
+      await page.waitForTimeout(500);
     }
     
     // Check that redo button does not appear
