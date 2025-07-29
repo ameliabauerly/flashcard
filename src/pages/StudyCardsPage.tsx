@@ -5,12 +5,14 @@ import { getCardsByCategory, type Flashcard as FlashcardType } from '../data/fla
 interface StudyCardsPageProps {
   category: string;
   onNavigate: (page: 'home', category?: string) => void;
+  addWrongCard: (card: FlashcardType) => void;
+  wrongCards: FlashcardType[];
 }
 
-const StudyCardsPage: React.FC<StudyCardsPageProps> = ({ category, onNavigate }) => {
+const StudyCardsPage: React.FC<StudyCardsPageProps> = ({ category, onNavigate, addWrongCard, wrongCards: globalWrongCards }) => {
   const [cards, setCards] = useState<FlashcardType[]>([]);
   const [currentCardIndex, setCurrentCardIndex] = useState(0);
-  const [wrongCards, setWrongCards] = useState<FlashcardType[]>([]);
+  const [localWrongCards, setLocalWrongCards] = useState<FlashcardType[]>([]);
   const [isComplete, setIsComplete] = useState(false);
 
   useEffect(() => {
@@ -20,7 +22,9 @@ const StudyCardsPage: React.FC<StudyCardsPageProps> = ({ category, onNavigate })
 
   const handleAnswer = (isCorrect: boolean) => {
     if (!isCorrect) {
-      setWrongCards(prev => [...prev, cards[currentCardIndex]]);
+      const wrongCard = cards[currentCardIndex];
+      setLocalWrongCards(prev => [...prev, wrongCard]);
+      addWrongCard(wrongCard);
     }
 
     if (currentCardIndex < cards.length - 1) {
@@ -31,9 +35,9 @@ const StudyCardsPage: React.FC<StudyCardsPageProps> = ({ category, onNavigate })
   };
 
   const handleRedoWrongCards = () => {
-    setCards(wrongCards);
+    setCards(localWrongCards);
     setCurrentCardIndex(0);
-    setWrongCards([]);
+    setLocalWrongCards([]);
     setIsComplete(false);
   };
 
@@ -60,10 +64,10 @@ const StudyCardsPage: React.FC<StudyCardsPageProps> = ({ category, onNavigate })
             You've reviewed all {cards.length} cards in the {category} category.
           </p>
           
-          {wrongCards.length > 0 && (
+          {localWrongCards.length > 0 && (
             <div className="mb-6">
               <p className="text-red-600 mb-4">
-                You got {wrongCards.length} cards wrong.
+                You got {localWrongCards.length} cards wrong.
               </p>
               <button
                 onClick={handleRedoWrongCards}
